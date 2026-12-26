@@ -89,7 +89,7 @@ h1 span{color:#b6a4fb}.hero h2{font-size:22px;color:#eeeaf6;margin:22px 0 13px}.
 .contact-form label{color:#c1bdca}.contact-form input,.contact-form textarea{background:#14131c;border-color:#393444;border-radius:7px;color:#f0edf5}
 .contact-form input:focus,.contact-form textarea:focus{border-color:#a48be4;box-shadow:0 0 0 3px #a48be422}.contact-form input::placeholder,.contact-form textarea::placeholder{color:#746e80}
 .form-status.success{background:#16291f;border-color:#3a684e;color:#b4e5c4}.form-status.error{background:#301b22;border-color:#70404d;color:#ffc1c7}
-.draft-button{width:100%;margin:-2px 0 13px;border-color:#7b552f;color:#ffd2a1}.draft-button:hover{border-color:#ff8a24;background:#261a0f}
+.form-note{margin:-2px 0 14px;color:#a49dad;font-size:12px;line-height:1.55}
 .contact-bottom{border-color:#ffffff20}.contact-bottom span{color:#898395}.contact-socials a{color:#beb8cc}
 .footer{display:grid;grid-template-columns:1fr 1fr 1fr 42px;gap:30px;padding:35px 0 0;min-height:0;color:#9d98a9}
 .footer-main{display:flex;align-items:flex-start;gap:14px}.footer-monogram{font-size:26px;font-weight:800;letter-spacing:-.08em;color:#f6f4fb}.footer-main p{font-size:11px;line-height:1.7;margin:2px 0}

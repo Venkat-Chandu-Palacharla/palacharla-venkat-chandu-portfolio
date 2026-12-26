@@ -1,15 +1,11 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import emailjs from '@emailjs/browser'
-import {
-  ArrowUpRight, CircleAlert, CircleCheck, Github, LoaderCircle, Mail, Send
-} from 'lucide-react'
+import { ArrowUpRight, Github, Mail } from 'lucide-react'
 
 const contactEmail = 'chandupalacharla4@gmail.com'
 const initialForm = { from_name: '', reply_to: '', subject: '', message: '' }
 type ContactField = keyof typeof initialForm
 type ContactErrors = Partial<Record<ContactField, string>>
-type SendStatus = 'idle' | 'loading' | 'success' | 'error'
 
 type ContactProps = {
   githubUrl: string
@@ -18,9 +14,6 @@ type ContactProps = {
 function Contact({ githubUrl }: ContactProps) {
   const [formData, setFormData] = useState(initialForm)
   const [formErrors, setFormErrors] = useState<ContactErrors>({})
-  const [status, setStatus] = useState<SendStatus>('idle')
-  const [statusMessage, setStatusMessage] = useState('')
-  const isSending = useRef(false)
 
   const updateField = (field: ContactField, value: string) => {
     setFormData(current => ({ ...current, [field]: value }))
@@ -30,15 +23,10 @@ function Contact({ githubUrl }: ContactProps) {
       delete next[field]
       return next
     })
-    if (status === 'error' || status === 'success') {
-      setStatus('idle')
-      setStatusMessage('')
-    }
   }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (isSending.current) return
 
     const errors: ContactErrors = {}
     if (!formData.from_name.trim()) errors.from_name = 'Please enter your full name.'
@@ -50,55 +38,13 @@ function Contact({ githubUrl }: ContactProps) {
     if (!formData.message.trim()) errors.message = 'Please enter a message.'
 
     setFormErrors(errors)
-    if (Object.keys(errors).length > 0) {
-      setStatus('idle')
-      setStatusMessage('')
-      return
-    }
+    if (Object.keys(errors).length > 0) return
 
-    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID
-    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-    if (!serviceId || !templateId || !publicKey) {
-      setStatus('error')
-      setStatusMessage('EmailJS is not configured for this deployment. Add the service ID, template ID, and public key, then redeploy. You can use the email draft below in the meantime.')
-      return
-    }
-
-    isSending.current = true
-    setStatus('loading')
-    setStatusMessage('')
-    try {
-      const response = await emailjs.send(
-        serviceId,
-        templateId,
-        {
-          from_name: formData.from_name.trim(),
-          reply_to: formData.reply_to.trim(),
-          subject: formData.subject.trim(),
-          message: formData.message.trim()
-        },
-        { publicKey }
-      )
-
-      if (response.status !== 200) {
-        throw new Error(`Unexpected EmailJS response status: ${response.status}`)
-      }
-
-      setFormData(initialForm)
-      setFormErrors({})
-      setStatus('success')
-      setStatusMessage('EmailJS accepted your message. You can check delivery details in your EmailJS activity.')
-    } catch (error) {
-      console.error('EmailJS contact submission failed:', error)
-      setStatus('error')
-      setStatusMessage('EmailJS could not send your message. Check the service, template, public key, and recipient settings, or use the email draft below.')
-    } finally {
-      isSending.current = false
-    }
+    const body = `Name: ${formData.from_name.trim()}\nEmail: ${formData.reply_to.trim()}\n\n${formData.message.trim()}`
+    const emailDraftUrl = `mailto:${contactEmail}?subject=${encodeURIComponent(formData.subject.trim())}&body=${encodeURIComponent(body)}`
+    window.location.href = emailDraftUrl
   }
 
-  const emailDraftUrl = `mailto:${contactEmail}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(`Name: ${formData.from_name}\nEmail: ${formData.reply_to}\n\n${formData.message}`)}`
   const fieldChange = (field: ContactField) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     updateField(field, event.target.value)
   }
@@ -127,7 +73,6 @@ function Contact({ githubUrl }: ContactProps) {
                   onChange={fieldChange('from_name')}
                   placeholder="Your full name"
                   required
-                  disabled={status === 'loading'}
                 />
                 {formErrors.from_name && <span className="field-error" id="contact-name-error">{formErrors.from_name}</span>}
               </label>
@@ -143,7 +88,6 @@ function Contact({ githubUrl }: ContactProps) {
                   onChange={fieldChange('reply_to')}
                   placeholder="you@example.com"
                   required
-                  disabled={status === 'loading'}
                 />
                 {formErrors.reply_to && <span className="field-error" id="contact-email-error">{formErrors.reply_to}</span>}
               </label>
@@ -159,7 +103,6 @@ function Contact({ githubUrl }: ContactProps) {
                 onChange={fieldChange('subject')}
                 placeholder="What would you like to discuss?"
                 required
-                disabled={status === 'loading'}
               />
               {formErrors.subject && <span className="field-error" id="contact-subject-error">{formErrors.subject}</span>}
             </label>
@@ -174,17 +117,12 @@ function Contact({ githubUrl }: ContactProps) {
                 onChange={fieldChange('message')}
                 placeholder="Tell me about your project or opportunity..."
                 required
-                disabled={status === 'loading'}
               />
               {formErrors.message && <span className="field-error" id="contact-message-error">{formErrors.message}</span>}
             </label>
-            {status === 'success' && <div className="form-status success" role="status"><CircleCheck size={18} /> {statusMessage}</div>}
-            {status === 'error' && <>
-              <div className="form-status error" role="alert"><CircleAlert size={18} /> {statusMessage}</div>
-              <a className="button button-outline draft-button" href={emailDraftUrl}><Mail size={16} /> Open email draft <ArrowUpRight size={14} /></a>
-            </>}
-            <button className="button button-primary submit-button" type="submit" disabled={status === 'loading'} aria-busy={status === 'loading'}>
-              {status === 'loading' ? <><LoaderCircle className="spin" size={17} /> Sending...</> : <>Send Message <Send size={16} /></>}
+            <p className="form-note" id="contact-email-note">This opens your email app with the message filled in. Review it and press Send there.</p>
+            <button className="button button-primary submit-button" type="submit" aria-describedby="contact-email-note">
+              Open Email App <Mail size={16} />
             </button>
           </form>
         </div>
