@@ -120,9 +120,9 @@ function Contact({ githubUrl }: ContactProps) {
               />
               {formErrors.message && <span className="field-error" id="contact-message-error">{formErrors.message}</span>}
             </label>
-            <p className="form-note" id="contact-email-note">This opens your email app with the message filled in. Review it and press Send there.</p>
+            <p className="form-note" id="contact-email-note">Clicking Send Mail opens your email app with the message filled in. Review it and press Send there.</p>
             <button className="button button-primary submit-button" type="submit" aria-describedby="contact-email-note">
-              Open Email App <Mail size={16} />
+              Send Mail <Mail size={16} />
             </button>
           </form>
         </div>
