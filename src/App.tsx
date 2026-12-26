@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
-import emailjs from '@emailjs/browser'
 import {
   ArrowDown, ArrowUpRight, Github, Mail, Menu, X, Code2,
   Database, BrainCircuit, Globe2, ExternalLink, MapPin,
   GraduationCap, BriefcaseBusiness, Award, Terminal, Sparkles,
-  Download, Send, LoaderCircle, CircleCheck, CircleAlert
+  Download
 } from 'lucide-react'
+import Contact from './components/Contact'
 
 const github = 'https://github.com/Venkat-Chandu-Palacharla'
 
@@ -57,10 +56,6 @@ const skillGroups = [
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' })
-  const [formErrors, setFormErrors] = useState<Record<string, string>>({})
-  const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
-  const [formErrorMessage, setFormErrorMessage] = useState('')
   const closeMenu = () => setMenuOpen(false)
 
   useEffect(() => {
@@ -85,50 +80,6 @@ function App() {
     elements.forEach(element => observer.observe(element))
     return () => observer.disconnect()
   }, [])
-
-  const handleFormSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const errors: Record<string, string> = {}
-    if (!formData.name.trim()) errors.name = 'Please enter your full name.'
-    if (!formData.email.trim()) errors.email = 'Please enter your email address.'
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) errors.email = 'Please enter a valid email address.'
-    if (!formData.subject.trim()) errors.subject = 'Please enter a subject.'
-    if (!formData.message.trim()) errors.message = 'Please enter a message.'
-    setFormErrors(errors)
-    if (Object.keys(errors).length) return
-
-    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID
-    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-    if (!serviceId || !templateId || !publicKey) {
-      setFormStatus('error')
-      setFormErrorMessage('Email service is not configured yet. Please email chandupalacharla4@gmail.com directly.')
-      return
-    }
-
-    setFormStatus('loading')
-    setFormErrorMessage('')
-    try {
-      await emailjs.send(
-        serviceId,
-        templateId,
-        {
-          from_name: formData.name,
-          reply_to: formData.email,
-          subject: formData.subject,
-          message: formData.message,
-          to_email: 'chandupalacharla4@gmail.com'
-        },
-        { publicKey }
-      )
-      setFormStatus('success')
-      setFormData({ name: '', email: '', subject: '', message: '' })
-      setFormErrors({})
-    } catch {
-      setFormStatus('error')
-      setFormErrorMessage('Your message could not be sent. Please try again or email chandupalacharla4@gmail.com directly.')
-    }
-  }
 
   const nav = [
     ['About', '#about'], ['Skills', '#skills'], ['Projects', '#projects'],
@@ -228,44 +179,7 @@ function App() {
           </div>
         </section>
 
-        <section className="contact-section" id="contact">
-          <div className="section-wrap contact-inner">
-            <span className="section-index">SAY HELLO</span>
-            <div className="contact-grid">
-              <div className="contact-copy">
-                <p className="contact-kicker">HAVE A ROLE OR IDEA IN MIND?</p>
-                <h2>Let's make<br /><em>something matter.</em></h2>
-                <a className="contact-email" href="mailto:chandupalacharla4@gmail.com">chandupalacharla4@gmail.com <ArrowUpRight /></a>
-              </div>
-              <form className="contact-form" onSubmit={handleFormSubmit} noValidate>
-                <div className="form-row">
-                  <label htmlFor="name">Full Name
-                    <input id="name" name="name" type="text" value={formData.name} aria-invalid={!!formErrors.name} onChange={event => setFormData({ ...formData, name: event.target.value })} placeholder="Your full name" />
-                    {formErrors.name && <span className="field-error">{formErrors.name}</span>}
-                  </label>
-                  <label htmlFor="email">Email Address
-                    <input id="email" name="email" type="email" value={formData.email} aria-invalid={!!formErrors.email} onChange={event => setFormData({ ...formData, email: event.target.value })} placeholder="you@example.com" />
-                    {formErrors.email && <span className="field-error">{formErrors.email}</span>}
-                  </label>
-                </div>
-                <label htmlFor="subject">Subject
-                  <input id="subject" name="subject" type="text" value={formData.subject} aria-invalid={!!formErrors.subject} onChange={event => setFormData({ ...formData, subject: event.target.value })} placeholder="What would you like to discuss?" />
-                  {formErrors.subject && <span className="field-error">{formErrors.subject}</span>}
-                </label>
-                <label htmlFor="message">Message
-                  <textarea id="message" name="message" rows={5} value={formData.message} aria-invalid={!!formErrors.message} onChange={event => setFormData({ ...formData, message: event.target.value })} placeholder="Tell me about your project or opportunity..." />
-                  {formErrors.message && <span className="field-error">{formErrors.message}</span>}
-                </label>
-                {formStatus === 'success' && <div className="form-status success" role="status"><CircleCheck size={18} /> Your message was sent successfully.</div>}
-                {formStatus === 'error' && <div className="form-status error" role="alert"><CircleAlert size={18} /> {formErrorMessage}</div>}
-                <button className="button button-primary submit-button" type="submit" disabled={formStatus === 'loading'}>
-                  {formStatus === 'loading' ? <><LoaderCircle className="spin" size={17} /> Sending...</> : <>Submit Message <Send size={16} /></>}
-                </button>
-              </form>
-            </div>
-            <div className="contact-bottom"><div><span>BASED IN</span><strong>Hyderabad, India</strong></div><div className="contact-socials"><a href={github} target="_blank" rel="noreferrer"><Github /> GitHub</a><a href="mailto:chandupalacharla4@gmail.com"><Mail /> Email</a></div></div>
-          </div>
-        </section>
+        <Contact githubUrl={github} />
       </main>
       <footer className="footer"><div className="footer-main"><a className="footer-monogram" href="#home">C<span>.</span></a><p>Thoughtful code.<br />Useful things for people.</p></div><nav className="footer-nav" aria-label="Footer navigation"><span>EXPLORE</span>{nav.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</nav><div className="footer-social"><span>ELSEWHERE</span><a href={github} target="_blank" rel="noreferrer"><Github size={15} /> GitHub <ArrowUpRight size={13} /></a><a href="mailto:chandupalacharla4@gmail.com"><Mail size={15} /> Email <ArrowUpRight size={13} /></a></div><a className="footer-top" href="#home" aria-label="Back to top">↑</a><div className="footer-bottom"><span>© {new Date().getFullYear()} Palacharla Venkat Chandu</span><span>Designed & built with care ✳</span><span>Hyderabad, India</span></div></footer>
     </div>
